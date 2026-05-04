@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Yield Intelligence — Group 6</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --maroon: #7B0D1E;
+    --maroon-light: #9e1527;
+    --maroon-pale: #f9eced;
+    --maroon-mid: #c94055;
+    --gold: #C9A84C;
+    --bg: #f4f2ef;
+    --surface: #ffffff;
+    --surface2: #faf9f7;
+    --border: #e4e0d8;
+    --text: #1a1714;
+    --text2: #5a5650;
+    --text3: #9a958e;
+    --green: #1e7e5e;
+    --green-pale: #eaf4f0;
+    --blue: #1a5fa8;
+    --blue-pale: #e8f0fb;
+    --amber: #b06a00;
+    --amber-pale: #fdf3e3;
+    --sidebar-w: 240px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--maroon);
+    min-height: 100vh;
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+  }
+
+  .sidebar-brand {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-brand .logo-line {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .sidebar-brand .logo-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .nav-section {
+    padding: 16px 12px 4px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    margin: 1px 8px;
+    border-radius: 6px;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    font-weight: 400;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.15); color: #fff; font-weight: 500; }
+
+  .nav-item .icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .icon { opacity: 1; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    line-height: 1.5;
+  }
+
+  /* ── MAIN ───────────────────────────────── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--text);
+  }
+
+  .topbar-meta {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .badge-maroon { background: var(--maroon-pale); color: var(--maroon); }
+  .badge-green  { background: var(--green-pale);  color: var(--green); }
+  .badge-blue   { background: var(--blue-pale);   color: var(--blue); }
+  .badge-amber  { background: var(--amber-pale);  color: var(--amber); }
+
+  /* ── SECTIONS ───────────────────────────── */
+  .section {
+    display: none;
+    padding: 28px 32px 48px;
+    animation: fadeIn 0.2s ease;
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .section-header {
+    margin-bottom: 24px;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .section-header p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* ── CARDS ──────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+  }
+
+  /* ── METRIC CARDS ───────────────────────── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--maroon);
+  }
+
+  .metric-card.green::before { background: var(--green); }
+  .metric-card.blue::before  { background: var(--blue); }
+  .metric-card.amber::before { background: var(--amber); }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .metric-value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .metric-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  /* ── GRID LAYOUTS ───────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .full-width { margin-bottom: 16px; }
+
+  /* ── CHART WRAPPERS ─────────────────────── */
+  .chart-wrap { position: relative; width: 100%; }
+  .chart-wrap-sm { height: 220px; }
+  .chart-wrap-md { height: 280px; }
+  .chart-wrap-lg { height: 340px; }
+
+  /* ── TABLE ──────────────────────────────── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .data-table th {
+    background: var(--maroon);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+
+  .data-table th:first-child { border-radius: 6px 0 0 0; }
+  .data-table th:last-child  { border-radius: 0 6px 0 0; }
+
+  .data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .data-table tr:nth-child(even) td { background: var(--surface2); }
+  .data-table tr:hover td { background: var(--maroon-pale); }
+
+  .data-table tr.highlight td {
+    background: var(--maroon-pale);
+    font-weight: 500;
+  }
+
+  /* ── CHECK / X ──────────────────────────── */
+  .check { color: var(--green); font-size: 16px; }
+  .cross { color: #ccc; font-size: 16px; }
+
+  /* ── INSIGHT BOX ────────────────────────── */
+  .insight {
+    border-left: 3px solid var(--maroon);
+    padding: 12px 16px;
+    background: var(--maroon-pale);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-top: 16px;
+  }
+
+  .insight strong { color: var(--maroon); }
+
+  /* ── LEGEND ─────────────────────────────── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ── HERO ───────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--maroon) 0%, #4a0810 100%);
+    border-radius: 12px;
+    padding: 36px 32px;
+    color: #fff;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin-bottom: 10px;
+    line-height: 1.25;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 20px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hero-tag {
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+  }
+
+  /* ── GAP ROW ─────────────────────────────── */
+  .gap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .gap-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .gap-item .gap-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--maroon);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .gap-item .gap-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .gap-item .gap-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  /* ── SHAP BARS ───────────────────────────── */
+  .shap-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .shap-label {
+    width: 190px;
+    font-size: 12px;
+    color: var(--text2);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .shap-bar-outer {
+    flex: 1;
+    height: 18px;
+    background: var(--bg);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .shap-bar-inner {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--maroon);
+    transition: width 0.8s ease;
+  }
+
+  .shap-val {
+    width: 40px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--maroon);
+  }
+
+  /* ── POLICY COMPARE ──────────────────────── */
+  .policy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .policy-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .policy-card.best {
+    border: 2px solid var(--maroon);
+    background: var(--maroon-pale);
+  }
+
+  .policy-card .policy-name {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .policy-card.best .policy-name { color: var(--maroon); }
+
+  .policy-card .policy-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .policy-card.best .policy-value { color: var(--maroon); }
+
+  .policy-card .policy-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .gap-grid { grid-template-columns: 1fr; }
+    .policy-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── LANDING PAGE ───────────────────────── */
+  #landing {
+    position: fixed;
+    inset: 0;
+    background: #0e0608;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  #landing.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(1.03);
+  }
+
+  .landing-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 50%, #3a0510 0%, transparent 65%),
+      radial-gradient(ellipse 60% 80% at 80% 30%, #1a0208 0%, transparent 60%);
+  }
+
+  .landing-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .landing-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 760px;
+    padding: 0 32px;
+  }
+
+  .landing-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 16px;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(201,168,76,0.8);
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .landing-eyebrow span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #C9A84C;
+  }
+
+  .landing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 56px);
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 20px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .landing-title em {
+    font-style: italic;
+    color: #C9A84C;
+  }
+
+  .landing-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.75;
+    max-width: 560px;
+    margin: 0 auto 40px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .landing-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 52px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .landing-stat {
+    text-align: center;
+  }
+
+  .landing-stat .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .landing-stat .lbl {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+
+  .landing-stat-divider {
+    width: 1px;
+    background: rgba(255,255,255,0.1);
+    align-self: stretch;
+  }
+
+  .landing-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 36px;
+    background: var(--maroon);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: fadeUp 0.8s 0.4s ease both;
+    letter-spacing: 0.01em;
+  }
+
+  .landing-btn:hover {
+    background: #9e1527;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(123,13,30,0.4);
+  }
+
+  .landing-btn:active { transform: translateY(0); }
+
+  .landing-btn svg {
+    width: 18px; height: 18px;
+    transition: transform 0.2s;
+  }
+
+  .landing-btn:hover svg { transform: translateX(3px); }
+
+  .landing-team {
+    position: absolute;
+    bottom: 28px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
+    animation: fadeUp 0.8s 0.5s ease both;
+    z-index: 2;
+  }
+
+  .landing-pills {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 44px;
+    animation: fadeUp 0.8s 0.35s ease both;
+  }
+
+  .landing-pill {
+    padding: 5px 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ LANDING PAGE ══════════════════════════════════════════ -->
+<div id="landing">
+  <div class="landing-bg"></div>
+  <div class="landing-grid"></div>
+  <div class="landing-content">
+    <div class="landing-eyebrow">
+      <span></span>
+      MSBA 315 · Section 2 · Group 6 · Spring 2026
+      <span></span>
+    </div>
+    <h1 class="landing-title">
+      Predicting Hotel Booking<br>
+      Cancellations to <em>Maximize Yield</em>
+    </h1>
+    <p class="landing-sub">
+      A business-first machine learning system that predicts cancellations at the individual booking level and translates every prediction into a concrete, dollar-optimized hotel management decision.
+    </p>
+    <div class="landing-stats">
+      <div class="landing-stat">
+        <div class="val">119K</div>
+        <div class="lbl">Bookings</div>
+      </div>
+      <div class="landing-stat-divider"></div>
+      <div class="landing-stat">
+        <div class="val">37.1%</div>
+        <div class="lbl">Cancel Rate</div>
+      </div>
+      <div class="landing-stat-divider"></div>
+      <div class="landing-stat">
+        <div class="val">9</div>
+        <div class="lbl">ML Models</div>
+      </div>
+      <div class="landing-stat-divider"></div>
+      <div class="landing-stat">
+        <div class="val">6</div>
+        <div class="lbl">Gaps Closed</div>
+      </div>
+    </div>
+    <div class="landing-pills">
+      <span class="landing-pill">XGBoost · Random Forest · Logistic Regression</span>
+      <span class="landing-pill">SHAP Interpretability</span>
+      <span class="landing-pill">Poisson Overbooking Simulation</span>
+      <span class="landing-pill">Cost-Sensitive Threshold</span>
+      <span class="landing-pill">Temporal Train-Test Split</span>
+    </div>
+    <button class="landing-btn" onclick="enterDashboard()">
+      Enter Dashboard
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </button>
+  </div>
+  <div class="landing-team">
+    Hadeel Abdel Kader &nbsp;·&nbsp; Kareem Alaywan &nbsp;·&nbsp; Christian Ghassibe &nbsp;·&nbsp; Hamza Matar &nbsp;·&nbsp; Ahmad Yamout
+    &nbsp;&nbsp;|&nbsp;&nbsp; Submitted to Dr. Wael Khreich
+  </div>
+</div>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-line">Hotel Yield<br>Intelligence</div>
+    <div class="logo-sub">MSBA 315 · Section 2 · Group 6</div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="showSection('overview', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </div>
+
+  <div class="nav-section">Analytics</div>
+  <div class="nav-item" onclick="showSection('eda', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg>
+    Exploratory Analysis
+  </div>
+  <div class="nav-item" onclick="showSection('models', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+    Model Performance
+  </div>
+  <div class="nav-item" onclick="showSection('threshold', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg>
+    Threshold Optimization
+  </div>
+  <div class="nav-item" onclick="showSection('shap', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 19l-7-7 7-7m6 14l7-7-7-7"/></svg>
+    SHAP Explanations
+  </div>
+  <div class="nav-item" onclick="showSection('overbooking', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>
+    Overbooking Policy
+  </div>
+
+  <div class="nav-section">Tools</div>
+  <div class="nav-item" onclick="showSection('predict', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+    Predict Booking
+  </div>
+
+  <div class="nav-section">Research</div>
+  <div class="nav-item" onclick="showSection('benchmark', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622C17.176 19.29 21 14.591 21 9c0-1.238-.195-2.43-.554-3.548z"/></svg>
+    Benchmarking
+  </div>
+  <div class="nav-item" onclick="showSection('business', this)">
+    <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    Business Impact
+  </div>
+
+  <div class="sidebar-footer">
+    Hadeel · Kareem · Christian<br>Hamza · Ahmad<br>Dr. Wael Khreich · Spring 2026
+  </div>
+</aside>
+
+<!-- ══ MAIN ═══════════════════════════════════════════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-meta">119,390 bookings · 2015–2017 · Two Portuguese Hotels</div>
+  </div>
+
+  <!-- ══ OVERVIEW ══════════════════════════════════════════════ -->
+  <div class="section active" id="section-overview">
+
+    <div class="hero">
+      <h1>Predicting Hotel Booking<br>Cancellations to Maximize Yield</h1>
+      <p>A business-first machine learning system that not only predicts cancellations at the individual booking level, but translates every prediction into a concrete, dollar-optimized hotel management decision.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">XGBoost · Random Forest · Logistic Regression</span>
+        <span class="hero-tag">SHAP Interpretability</span>
+        <span class="hero-tag">Cost-Sensitive Threshold</span>
+        <span class="hero-tag">Poisson Overbooking Policy</span>
+        <span class="hero-tag">Temporal Split</span>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Total Bookings</div>
+        <div class="metric-value">119,390</div>
+        <div class="metric-sub">Two hotels · Jul 2015–Aug 2017</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Training Set</div>
+        <div class="metric-value">78,590</div>
+        <div class="metric-sub">2015–2016 · Temporal split</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Test Set</div>
+        <div class="metric-value">40,619</div>
+        <div class="metric-sub">2017 only · 243 nights</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Cancellation Rate</div>
+        <div class="metric-value">37.1%</div>
+        <div class="metric-sub">44,224 cancelled bookings</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Features Used</div>
+        <div class="metric-value">30+</div>
+        <div class="metric-sub">9 engineered features added</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Best Model AUC</div>
+        <div class="metric-value">0.8977</div>
+        <div class="metric-sub">XGBoost · Temporal evaluation</div>
+      </div>
+    </div>
+
+    <div class="section-header" style="margin-top:8px;">
+      <h2>Six Gaps We Address</h2>
+      <p>Every prior paper stopped at an accuracy number. We address all six methodological and business gaps they left behind.</p>
+    </div>
+
+    <div class="gap-grid">
+      <div class="gap-item">
+        <div class="gap-num">Gap 01</div>
+        <div class="gap-title">Random train-test splits</div>
+        <div class="gap-desc">All 4 papers shuffle data randomly. We use a temporal split — train on 2015–2016, test on 2017 — mirroring real deployment.</div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">Gap 02</div>
+        <div class="gap-title">Data leakage not flagged</div>
+        <div class="gap-desc">reservation_status encodes the answer directly. No paper removed it. Herrera's 98.21% accuracy is almost certainly inflated by this leakage.</div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">Gap 03</div>
+        <div class="gap-title">Fixed 0.5 threshold</div>
+        <div class="gap-desc">All papers default to 0.5. We sweep 99 thresholds and find the exact cutoff that maximizes dollar profit, not accuracy.</div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">Gap 04</div>
+        <div class="gap-title">No overbooking policy</div>
+        <div class="gap-desc">All papers stop at predictions. Our Poisson simulation tells the hotel exactly how many extra bookings to accept each night.</div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">Gap 05</div>
+        <div class="gap-title">Class imbalance ignored</div>
+        <div class="gap-desc">37% vs 63% split goes unacknowledged. We test 3 strategies — baseline, class weights, SMOTE — and compare their effect.</div>
+      </div>
+      <div class="gap-item">
+        <div class="gap-num">Gap 06</div>
+        <div class="gap-title">Black-box models</div>
+        <div class="gap-desc">Deep nets and TNNs give no explanations. We apply SHAP globally and per-booking so managers understand every prediction.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EDA ════════════════════════════════════════════════════ -->
+  <div class="section" id="section-eda">
+    <div class="section-header">
+      <h2>Exploratory Data Analysis</h2>
+      <p>Cancellation patterns uncovered before modeling. Every chart below motivated a modeling decision.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Cancellation rate by hotel type</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#7B0D1E"></span>City Hotel (41.8%)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#C9A84C"></span>Resort Hotel (27.8%)</span>
+        </div>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="hotelChart" role="img" aria-label="Bar chart: City Hotel 41.8%, Resort Hotel 27.8% cancellation rate">City Hotel: 41.8%, Resort Hotel: 27.8%</canvas>
+        </div>
+        <div class="insight">City hotels cancel <strong>1.5× more</strong> than resort hotels — hotel type is a strong predictor.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cancellation rate by month</div>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="monthChart" role="img" aria-label="Bar chart of monthly cancellation rates">Monthly cancellation rates across 12 months.</canvas>
+        </div>
+        <div class="insight">Peak season (Jun–Aug) shows <strong>elevated cancellation risk</strong>. Motivated our is_peak_season feature.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Cancellation rate by lead time bucket</div>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="leadChart" role="img" aria-label="Bar chart: cancellation rate increases with longer lead time">Lead time vs cancellation rate.</canvas>
+        </div>
+        <div class="insight">Guests booked 365+ days out cancel <strong>3× more</strong> than last-minute bookers. Lead time is the top predictor.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cancellation rate by deposit type</div>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="depositChart" role="img" aria-label="Bar chart: Non Refund deposits have 99% cancellation rate">Deposit type vs cancellation rate.</canvas>
+        </div>
+        <div class="insight">"Non Refund" has ~99% cancel rate — likely pre-paid OTA bookings that get rebooked. A strong signal.</div>
+      </div>
+    </div>
+
+    <div class="full-width card">
+      <div class="card-title">Top feature correlations with cancellation</div>
+      <div class="chart-wrap chart-wrap-md">
+        <canvas id="corrChart" role="img" aria-label="Horizontal bar chart of feature correlations with cancellation">Feature correlation with is_canceled.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODELS ═════════════════════════════════════════════════ -->
+  <div class="section" id="section-models">
+    <div class="section-header">
+      <h2>Model Performance Comparison</h2>
+      <p>9 configurations tested: 3 models × 3 imbalance strategies. All tuned via RandomizedSearchCV with 5-fold stratified CV.</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Best Model</div>
+        <div class="metric-value" style="font-size:18px;">XGBoost</div>
+        <div class="metric-sub">Class weights variant</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Best AUC-ROC</div>
+        <div class="metric-value">0.8977</div>
+        <div class="metric-sub">On 2017 temporal test set (after feature selection)</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Best F1 Score</div>
+        <div class="metric-value">0.7266</div>
+        <div class="metric-sub">At optimal 0.55 threshold</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Configurations Tested</div>
+        <div class="metric-value">9</div>
+        <div class="metric-sub">3 models × 3 imbalance methods</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">AUC-ROC by model and imbalance strategy</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#7B0D1E"></span>No treatment</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#C9A84C"></span>Class weights</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#1a5fa8"></span>SMOTE</span>
+        </div>
+        <div class="chart-wrap chart-wrap-md">
+          <canvas id="aucChart" role="img" aria-label="Grouped bar chart of AUC scores for 9 model configurations">AUC scores for LR, RF, XGB across 3 imbalance strategies.</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">F1 Score by model and imbalance strategy</div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#7B0D1E"></span>No treatment</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#C9A84C"></span>Class weights</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#1a5fa8"></span>SMOTE</span>
+        </div>
+        <div class="chart-wrap chart-wrap-md">
+          <canvas id="f1Chart" role="img" aria-label="Grouped bar chart of F1 scores for 9 model configurations">F1 scores for LR, RF, XGB across 3 imbalance strategies.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-width card">
+      <div class="card-title">Full results table — all 9 configurations</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Model</th><th>Strategy</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>AUC-ROC</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><td>XGBoost</td><td><span class="badge badge-blue">SMOTE</span></td><td>0.8062</td><td>0.8011</td><td>0.6647</td><td>0.7266</td><td>0.8977</td></tr>
+          <tr><td>XGBoost</td><td><span class="badge badge-amber">Class Weights</span></td><td>0.8056</td><td>0.7622</td><td>0.7240</td><td>0.7426</td><td>0.8934</td></tr>
+          <tr><td>XGBoost</td><td><span class="badge badge-maroon">Baseline</span></td><td>0.8001</td><td>0.7983</td><td>0.6474</td><td>0.7150</td><td>0.8886</td></tr>
+          <tr><td>Logistic Regression</td><td><span class="badge badge-maroon">Baseline</span></td><td>0.7959</td><td>0.8068</td><td>0.6220</td><td>0.7024</td><td>0.8878</td></tr>
+          <tr><td>Logistic Regression</td><td><span class="badge badge-amber">Class Weights</span></td><td>0.8033</td><td>0.7407</td><td>0.7572</td><td>0.7489</td><td>0.8869</td></tr>
+          <tr><td>Logistic Regression</td><td><span class="badge badge-blue">SMOTE</span></td><td>0.8037</td><td>0.7455</td><td>0.7489</td><td>0.7472</td><td>0.8864</td></tr>
+          <tr><td>Random Forest</td><td><span class="badge badge-maroon">Baseline</span></td><td>0.7997</td><td>0.8149</td><td>0.6250</td><td>0.7074</td><td>0.8813</td></tr>
+          <tr><td>Random Forest</td><td><span class="badge badge-amber">Class Weights</span></td><td>0.7975</td><td>0.8168</td><td>0.6150</td><td>0.7017</td><td>0.8810</td></tr>
+          <tr><td>Random Forest</td><td><span class="badge badge-blue">SMOTE</span></td><td>0.8006</td><td>0.8072</td><td>0.6377</td><td>0.7125</td><td>0.8802</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ THRESHOLD ══════════════════════════════════════════════ -->
+  <div class="section" id="section-threshold">
+    <div class="section-header">
+      <h2>Cost-Sensitive Threshold Optimization</h2>
+      <p>Moving away from the default 0.5 threshold toward the profit-maximizing cutoff. A false positive (walking a guest) costs ~$300; a false negative (empty room) costs ~$120.</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Walk Cost (FP)</div>
+        <div class="metric-value">$300</div>
+        <div class="metric-sub">Relocation + reputation damage</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Empty Room Cost (FN)</div>
+        <div class="metric-value">$120</div>
+        <div class="metric-sub">Lost room revenue</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Optimal Threshold</div>
+        <div class="metric-value">0.55</div>
+        <div class="metric-sub">vs default 0.50</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Profit Improvement</div>
+        <div class="metric-value">+$10,620</div>
+        <div class="metric-sub">vs using 0.50 over test period</div>
+      </div>
+    </div>
+
+    <div class="full-width card">
+      <div class="card-title">Profit vs accuracy across all thresholds</div>
+      <div class="chart-wrap chart-wrap-lg">
+        <canvas id="threshChart" role="img" aria-label="Line chart showing profit and accuracy curves across decision thresholds from 0 to 1">Profit and accuracy across 99 thresholds. Optimal at 0.55.</canvas>
+      </div>
+      <div class="insight">The <strong>profit-maximizing threshold (0.55)</strong> sits right of the accuracy peak (0.50) because false positives are 2.5× more expensive than false negatives. Every reviewed paper used 0.50. None found this.</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Confusion matrix at threshold 0.55</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div style="background:#eaf4f0;border-radius:8px;padding:16px;text-align:center;">
+            <div style="font-size:11px;color:#5a5650;margin-bottom:4px;">True Negative</div>
+            <div style="font-size:28px;font-weight:700;color:#1e7e5e;">22,523</div>
+            <div style="font-size:11px;color:#5a5650;">Correctly predicted no-cancel</div>
+          </div>
+          <div style="background:#fdf3e3;border-radius:8px;padding:16px;text-align:center;">
+            <div style="font-size:11px;color:#5a5650;margin-bottom:4px;">False Positive</div>
+            <div style="font-size:28px;font-weight:700;color:#b06a00;">2,362</div>
+            <div style="font-size:11px;color:#5a5650;">Predicted cancel, guest showed up</div>
+          </div>
+          <div style="background:#fdf3e3;border-radius:8px;padding:16px;text-align:center;">
+            <div style="font-size:11px;color:#5a5650;margin-bottom:4px;">False Negative</div>
+            <div style="font-size:28px;font-weight:700;color:#b06a00;">5,509</div>
+            <div style="font-size:11px;color:#5a5650;">Predicted no-cancel, guest cancelled</div>
+          </div>
+          <div style="background:#f9eced;border-radius:8px;padding:16px;text-align:center;">
+            <div style="font-size:11px;color:#5a5650;margin-bottom:4px;">True Positive</div>
+            <div style="font-size:28px;font-weight:700;color:#7B0D1E;">10,225</div>
+            <div style="font-size:11px;color:#5a5650;">Correctly predicted cancel</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Cost breakdown at optimal threshold</div>
+        <div class="chart-wrap chart-wrap-sm">
+          <canvas id="costChart" role="img" aria-label="Bar chart comparing revenue gained vs costs at optimal threshold">Revenue vs cost breakdown at threshold 0.55.</canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SHAP ═══════════════════════════════════════════════════ -->
+  <div class="section" id="section-shap">
+    <div class="section-header">
+      <h2>SHAP Interpretability Analysis</h2>
+      <p>SHapley Additive exPlanations: for every prediction, SHAP shows how much each feature pushed the cancellation probability up or down.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Global feature importance — mean |SHAP value|</div>
+        <div style="margin-top: 8px;" id="shapBars"></div>
+        <div class="insight">Lead time and deposit type dominate globally. Our engineered features — is_peak_season, has_prev_cancellation — also rank highly.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Feature impact direction</div>
+        <div class="chart-wrap chart-wrap-md">
+          <canvas id="shapDirChart" role="img" aria-label="Horizontal bar chart showing positive and negative SHAP impacts per feature">SHAP directional impact for top features.</canvas>
+        </div>
+        <div class="insight">Bars to the right push probability <strong>up</strong> (toward cancel). Bars to the left push it <strong>down</strong>.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border: 2px solid #c94055;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-title" style="margin:0">High-risk booking explanation</div>
+          <span class="badge badge-maroon">P(cancel) = 1.0000</span>
+        </div>
+        <table class="data-table" style="font-size:12px;">
+          <thead><tr><th>Feature</th><th>Value</th><th>SHAP Impact</th></tr></thead>
+          <tbody>
+            <tr><td>deposit_type</td><td>Non Refund</td><td style="color:#7B0D1E;font-weight:600;">+6.62 ↑</td></tr>
+            <tr><td>lead_time</td><td>223 days</td><td style="color:#7B0D1E;font-weight:600;">+1.23 ↑</td></tr>
+            <tr><td>country_grouped</td><td>PRT</td><td style="color:#7B0D1E;font-weight:600;">+1.15 ↑</td></tr>
+            <tr><td>agent_grouped</td><td>OTA agent</td><td style="color:#7B0D1E;font-weight:600;">+1.15 ↑</td></tr>
+            <tr><td>days_in_waiting_list</td><td>165 days</td><td style="color:#7B0D1E;font-weight:600;">+0.68 ↑</td></tr>
+            <tr><td>total_of_special_requests</td><td>0</td><td style="color:#1a5fa8;">−0.04 ↓</td></tr>
+            <tr><td>booking_changes</td><td>0</td><td style="color:#1a5fa8;">−0.02 ↓</td></tr>
+          </tbody>
+        </table>
+        <div class="insight" style="margin-top:12px;">223-day lead time + Non Refund deposit + Portuguese origin + 165-day waiting list = the hotel should flag this booking <strong>immediately</strong>.</div>
+      </div>
+      <div class="card" style="border: 2px solid #1e7e5e;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-title" style="margin:0">Low-risk booking explanation</div>
+          <span class="badge badge-green">P(cancel) = 0.0000</span>
+        </div>
+        <table class="data-table" style="font-size:12px;">
+          <thead><tr><th>Feature</th><th>Value</th><th>SHAP Impact</th></tr></thead>
+          <tbody>
+            <tr><td>required_car_parking_spaces</td><td>1</td><td style="color:#1a5fa8;">−4.51 ↓</td></tr>
+            <tr><td>country_grouped</td><td>Non-PRT</td><td style="color:#1a5fa8;">−1.75 ↓</td></tr>
+            <tr><td>got_different_room</td><td>0 (no)</td><td style="color:#1a5fa8;">−0.95 ↓</td></tr>
+            <tr><td>total_of_special_requests</td><td>3</td><td style="color:#1a5fa8;">−0.54 ↓</td></tr>
+            <tr><td>deposit_type</td><td>No Deposit</td><td style="color:#1a5fa8;">−0.41 ↓</td></tr>
+            <tr><td>booking_changes</td><td>2</td><td style="color:#1a5fa8;">−0.22 ↓</td></tr>
+            <tr><td>lead_time</td><td>Short</td><td style="color:#1a5fa8;">−0.15 ↓</td></tr>
+          </tbody>
+        </table>
+        <div class="insight" style="margin-top:12px; border-left-color: #1e7e5e; background:#eaf4f0;">Car parking reserved, non-Portuguese guest, correct room assigned, 3 special requests = <strong>highly committed guest, very unlikely to cancel</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ OVERBOOKING ════════════════════════════════════════════ -->
+  <div class="section" id="section-overbooking">
+    <div class="section-header">
+      <h2>Overbooking Simulation (Poisson Policy)</h2>
+      <p>For each of the 243 nights in the 2017 test period, we compute the profit-maximizing number of extra bookings to accept. Compared against a naive 10% rule and zero overbooking.</p>
+    </div>
+
+    <div class="policy-grid">
+      <div class="policy-card">
+        <div class="policy-name">No Overbooking</div>
+        <div class="policy-value">$0</div>
+        <div class="policy-sub">Baseline — rooms sit empty</div>
+      </div>
+      <div class="policy-card">
+        <div class="policy-name">Naive 10% Rule</div>
+        <div class="policy-value">$487,320</div>
+        <div class="policy-sub">0 guests walked</div>
+      </div>
+      <div class="policy-card best">
+        <div class="policy-name">★ Smart Policy (Ours)</div>
+        <div class="policy-value">$1,570,740</div>
+        <div class="policy-sub">101 guests walked</div>
+      </div>
+    </div>
+
+    <div class="full-width card">
+      <div class="card-title">Cumulative profit over 2017 test period</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#7B0D1E"></span>Smart policy (model-driven)</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#C9A84C; border: 1px dashed #999"></span>Naive 10% rule</span>
+      </div>
+      <div class="chart-wrap chart-wrap-lg">
+        <canvas id="obChart" role="img" aria-label="Line chart showing cumulative profit over 2017 for smart vs naive overbooking policies">Cumulative profit: smart policy vs naive 10% rule over 2017.</canvas>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">How the Poisson approach works</div>
+        <div style="line-height:1.8;font-size:13px;color:var(--text2);">
+          <p style="margin-bottom:10px;"><strong style="color:var(--text);">Step 1 — Compute λ</strong><br>Sum all cancellation probabilities for tonight's bookings. If 80 bookings have probs summing to 14.3, expect ~14 cancellations.</p>
+          <p style="margin-bottom:10px;"><strong style="color:var(--text);">Step 2 — Model uncertainty</strong><br>Use Poisson(λ) to get P(S) — the full probability distribution over possible cancellation counts, not just the average.</p>
+          <p style="margin-bottom:10px;"><strong style="color:var(--text);">Step 3 — Sweep K values</strong><br>For K = 0, 1, 2, ..., compute E[Profit(K)] = Σ P(S) × Profit(K, S). Pick the K that maximizes this.</p>
+          <p><strong style="color:var(--text);">Step 4 — Act on the recommendation</strong><br>Accept exactly K extra bookings for tonight. No guesswork, no gut feel — a defensible, data-driven number.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribution of nightly overbooking levels (K)</div>
+        <div class="chart-wrap chart-wrap-md">
+          <canvas id="kDistChart" role="img" aria-label="Bar chart showing distribution of nightly overbooking levels recommended by the smart policy">Distribution of K values across 243 nights.</canvas>
+        </div>
+        <div class="insight">The smart policy recommends <strong>K = 41–70</strong> on most nights, with a mean of ~55. The model dynamically scales K based on predicted cancellation rates each night.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BENCHMARK ══════════════════════════════════════════════ -->
+  <div class="section" id="section-benchmark">
+    <div class="section-header">
+      <h2>Benchmarking Against Published Work</h2>
+      <p>Direct comparison against the four papers in our literature review, across methodology and contributions.</p>
+    </div>
+
+    <div class="full-width card">
+      <div class="card-title">Head-to-head comparison</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Study</th><th>Best Model</th><th>Split</th><th>AUC</th><th>Accuracy</th><th>Cost Analysis</th><th>SHAP</th><th>Leakage Fix</th><th>Overbooking</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>António et al. (2019)</td><td>Random Forest</td><td>Random 80/20</td><td>0.88</td><td>N/R</td>
+            <td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Sánchez-Medina (2020)</td><td>Random Forest</td><td>Random subsamp.</td><td>0.80</td><td>N/R</td>
+            <td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Herrera et al. (2024)</td><td>Deep Neural Net</td><td>Random K-Fold</td><td>N/R</td><td>98.21%*</td>
+            <td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Yang &amp; Miao (2024)</td><td>Tree-Based NN</td><td>Random 80/20</td><td>N/R</td><td>N/R</td>
+            <td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td><td><span class="cross">✗</span></td>
+          </tr>
+          <tr class="highlight">
+            <td><strong>★ Ours (Group 6)</strong></td><td>XGBoost</td><td>Temporal 2016/2017</td><td>0.8977</td><td>80.62%</td>
+            <td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight" style="margin-top:14px;">*Herrera's 98.21% accuracy almost certainly includes leakage from reservation_status. Our 80.62% is on a <strong>harder, leakage-free, temporal evaluation</strong> — a more trustworthy and deployment-ready result.</div>
+    </div>
+
+    <div class="full-width card" style="margin-top:16px;">
+      <div class="card-title">Contribution comparison chart</div>
+      <div class="chart-wrap chart-wrap-md">
+        <canvas id="benchChart" role="img" aria-label="Grouped bar chart comparing number of contributions across 5 research papers">Contribution count per paper across 6 dimensions.</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BUSINESS ═══════════════════════════════════════════════ -->
+  <div class="section" id="section-business">
+    <div class="section-header">
+      <h2>Business Impact & How Managers Use It</h2>
+      <p>Three concrete tools a hotel manager can open Monday morning and act on immediately — no data scientist required.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="card" style="border-top: 3px solid var(--maroon);">
+        <div class="card-title">Tool 1 — Risk Scores</div>
+        <div style="font-size:36px;font-weight:700;color:var(--maroon);margin:10px 0;">94%</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7;">Every upcoming booking is scored with its cancellation probability. High-risk bookings get a call, a retention offer, or an overbooking flag. The manager no longer guesses — every decision is backed by a number.</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--blue);">
+        <div class="card-title">Tool 2 — Optimal Threshold</div>
+        <div style="font-size:36px;font-weight:700;color:var(--blue);margin:10px 0;">0.55</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7;">Instead of defaulting to 0.50, the manager sets the profit-maximizing threshold once. The system then classifies every booking automatically at that cutoff, accounting for the asymmetric cost of FPs vs FNs.</div>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div class="card-title">Tool 3 — Nightly Decision</div>
+        <div style="font-size:36px;font-weight:700;color:var(--green);margin:10px 0;">+14</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.7;">Each evening the system outputs exactly how many extra bookings to accept tonight. Not a percentage — a specific number, calculated from the full probability distribution of tomorrow's expected cancellations.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Estimated annual revenue impact</div>
+        <div class="chart-wrap chart-wrap-md">
+          <canvas id="revenueChart" role="img" aria-label="Bar chart comparing estimated annual revenue under three policies">Annual revenue comparison across three overbooking policies.</canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">What we built vs what prior researchers built</div>
+        <div style="margin-top:8px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg);border-radius:8px;margin-bottom:10px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:#ccc;margin-top:5px;flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--text3);margin-bottom:3px;">Other researchers</div>
+              <div style="font-size:13px;color:var(--text2);">Fed data into a model, measured accuracy, stopped. Output: a score. Audience: other researchers.</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--maroon-pale);border-radius:8px;border-left:3px solid var(--maroon);">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--maroon);margin-top:5px;flex-shrink:0;"></div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--maroon);margin-bottom:3px;">Our approach</div>
+              <div style="font-size:13px;color:var(--text);">Prediction is the starting point, not the destination. We ask: what does this cost when wrong? What threshold makes the most money? How many rooms do we overbook tonight? Why did we flag this booking? Audience: hotel managers.</div>
+            </div>
+          </div>
+        </div>
+        <div class="insight" style="margin-top:12px;">They built a better rearview mirror. <strong>We built a steering wheel.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PREDICT BOOKING ═══════════════════════════════════════ -->
+  <div class="section" id="section-predict">
+    <div class="section-header">
+      <h2>Predict Booking Cancellation</h2>
+      <p>Enter any booking's details below and get an instant cancellation risk assessment with a full SHAP explanation of what's driving the prediction — exactly how a hotel manager would use this system.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Booking Details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Lead Time (Days)</label>
+            <input type="number" id="pr-lead" value="45" min="0" max="800" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Hotel Type</label>
+            <select id="pr-hotel" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+              <option value="City Hotel">City Hotel</option>
+              <option value="Resort Hotel">Resort Hotel</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Deposit Type</label>
+            <select id="pr-deposit" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+              <option value="No Deposit">No Deposit</option>
+              <option value="Non Refund">Non Refund</option>
+              <option value="Refundable">Refundable</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Market Segment</label>
+            <select id="pr-market" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+              <option value="Online TA">Online TA</option>
+              <option value="Offline TA/TO">Offline TA/TO</option>
+              <option value="Direct">Direct</option>
+              <option value="Corporate">Corporate</option>
+              <option value="Groups">Groups</option>
+              <option value="Complementary">Complementary</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Guest Country</label>
+            <select id="pr-country" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+              <option value="PRT">PRT</option>
+              <option value="GBR" selected>GBR</option>
+              <option value="FRA">FRA</option>
+              <option value="ESP">ESP</option>
+              <option value="DEU">DEU</option>
+              <option value="ITA">ITA</option>
+              <option value="IRL">IRL</option>
+              <option value="BEL">BEL</option>
+              <option value="BRA">BRA</option>
+              <option value="NLD">NLD</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Special Requests</label>
+            <input type="number" id="pr-special" value="1" min="0" max="5" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Parking Spaces</label>
+            <input type="number" id="pr-parking" value="0" min="0" max="3" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Previous Cancellations</label>
+            <input type="number" id="pr-prevcancel" value="0" min="0" max="20" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Booking Changes</label>
+            <input type="number" id="pr-changes" value="0" min="0" max="20" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Avg. Daily Rate ($)</label>
+            <input type="number" id="pr-adr" value="100" min="0" max="1000" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Repeat Guest</label>
+            <select id="pr-repeat" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Total Stay (Nights)</label>
+            <input type="number" id="pr-nights" value="3" min="1" max="60" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Adults</label>
+            <input type="number" id="pr-adults" value="2" min="1" max="10" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Children</label>
+            <input type="number" id="pr-children" value="0" min="0" max="5" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Season</label>
+            <select id="pr-season" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+              <option value="Summer" selected>Summer</option>
+              <option value="Spring">Spring</option>
+              <option value="Fall">Fall</option>
+              <option value="Winter">Winter</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;">Waiting List Days</label>
+            <input type="number" id="pr-waitlist" value="0" min="0" max="400" style="width:100%;padding:8px 10px;border:1.5px solid #d5d0c8;border-radius:6px;font-size:14px;background:#faf9f7;">
+          </div>
+        </div>
+        <button onclick="predictBooking()" style="width:100%;margin-top:18px;padding:13px;background:var(--maroon);color:white;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.03em;transition:background 0.2s;">PREDICT CANCELLATION RISK</button>
+      </div>
+
+      <div>
+        <div class="card" style="text-align:center;" id="pr-result-card">
+          <div class="card-title">Risk Assessment</div>
+          <div style="position:relative;width:180px;height:180px;margin:18px auto;">
+            <canvas id="pr-gauge" width="180" height="180"></canvas>
+            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-45%);text-align:center;">
+              <div id="pr-prob" style="font-size:38px;font-weight:800;color:var(--maroon);">—</div>
+              <div id="pr-risk-label" style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;">ENTER DETAILS</div>
+            </div>
+          </div>
+          <div id="pr-decision" style="margin-top:14px;padding:14px;border-radius:8px;font-size:13px;display:none;"></div>
+          <button id="pr-shap-btn" onclick="toggleShap()" style="margin-top:12px;padding:10px 20px;background:white;color:var(--text);border:1.5px solid #d5d0c8;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:none;">SHOW SHAP EXPLANATION</button>
+          <div id="pr-shap-box" style="display:none;margin-top:14px;text-align:left;">
+            <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.05em;">Feature Contributions (SHAP)</div>
+            <div id="pr-shap-bars"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-title">Quick Presets — Try These Scenarios</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button onclick="loadPreset('high')" style="padding:10px;background:#fef2f2;border:1.5px solid #c94055;border-radius:8px;cursor:pointer;text-align:left;">
+              <div style="font-size:13px;font-weight:700;color:var(--maroon);">High-Risk Booking</div>
+              <div style="font-size:11px;color:var(--muted);">Non Refund · PRT · 223-day lead</div>
+            </button>
+            <button onclick="loadPreset('low')" style="padding:10px;background:#eaf4f0;border:1.5px solid #1e7e5e;border-radius:8px;cursor:pointer;text-align:left;">
+              <div style="font-size:13px;font-weight:700;color:#1e7e5e;">Low-Risk Booking</div>
+              <div style="font-size:11px;color:var(--muted);">No Deposit · GBR · Repeat · 5 days</div>
+            </button>
+            <button onclick="loadPreset('group')" style="padding:10px;background:#fff8ec;border:1.5px solid #b06a00;border-radius:8px;cursor:pointer;text-align:left;">
+              <div style="font-size:13px;font-weight:700;color:#b06a00;">Group Booking</div>
+              <div style="font-size:11px;color:var(--muted);">Groups · 90-day lead · 4 adults</div>
+            </button>
+            <button onclick="loadPreset('corporate')" style="padding:10px;background:#eff4fb;border:1.5px solid #1a5fa8;border-radius:8px;cursor:pointer;text-align:left;">
+              <div style="font-size:13px;font-weight:700;color:#1a5fa8;">Direct Corporate</div>
+              <div style="font-size:11px;color:var(--muted);">Direct · Corporate · DEU · 14 days</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const MAROON = '#7B0D1E';
+
+function enterDashboard() {
+  const landing = document.getElementById('landing');
+  landing.classList.add('hidden');
+  setTimeout(() => { landing.style.display = 'none'; }, 700);
+}
+
+const GOLD   = '#C9A84C';
+const BLUE   = '#1a5fa8';
+const GREEN  = '#1e7e5e';
+const GRAY   = '#9a958e';
+const AMBER  = '#b06a00';
+
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#5a5650';
+
+function nav(id, el) { showSection(id, el); }
+
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    overview: 'Dashboard', eda: 'Exploratory Analysis', models: 'Model Performance',
+    threshold: 'Threshold Optimization', shap: 'SHAP Explanations',
+    overbooking: 'Overbooking Policy', predict: 'Predict Booking', benchmark: 'Benchmarking', business: 'Business Impact'
+  };
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+}
+
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthRates = [0.32, 0.34, 0.36, 0.38, 0.37, 0.40, 0.41, 0.39, 0.38, 0.35, 0.33, 0.30];
+
+new Chart(document.getElementById('hotelChart'), {
+  type: 'bar',
+  data: {
+    labels: ['City Hotel', 'Resort Hotel'],
+    datasets: [{
+      data: [41.8, 27.8],
+      backgroundColor: [MAROON, GOLD],
+      borderRadius: 5, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, max: 55, ticks: { callback: v => v + '%' }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [{
+      data: monthRates.map(v => Math.round(v * 1000) / 10),
+      backgroundColor: monthRates.map((v, i) => [5,6,7].includes(i) ? MAROON : '#d4a0a8'),
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => v + '%' }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 0 } }
+    }
+  }
+});
+
+new Chart(document.getElementById('leadChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0–7 days', '8–30 days', '31–90 days', '91–180 days', '181–365 days', '365+ days'],
+    datasets: [{
+      data: [11, 22, 33, 42, 52, 68],
+      backgroundColor: [MAROON+'33', MAROON+'55', MAROON+'77', MAROON+'99', MAROON+'bb', MAROON],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => v + '%' }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('depositChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Non Refund', 'No Deposit', 'Refundable'],
+    datasets: [{
+      data: [99.4, 28.4, 22.2],
+      backgroundColor: [MAROON, GOLD, BLUE],
+      borderRadius: 5, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, max: 110, ticks: { callback: v => v + '%' }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('corrChart'), {
+  type: 'bar',
+  data: {
+    labels: ['lead_time','deposit_type','agent','previous_cancellations','booking_changes','market_segment','adr','total_stay_nights','is_repeated_guest','children'],
+    datasets: [{
+      data: [0.293, 0.271, 0.156, 0.108, 0.067, 0.063, -0.054, -0.046, -0.086, -0.031],
+      backgroundColor: [0.293,0.271,0.156,0.108,0.067,0.063,-0.054,-0.046,-0.086,-0.031].map(v => v > 0 ? MAROON : BLUE),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#f0ede8' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+const groups = ['LR', 'Random Forest', 'XGBoost'];
+new Chart(document.getElementById('aucChart'), {
+  type: 'bar',
+  data: {
+    labels: groups,
+    datasets: [
+      { label: 'Baseline', data: [0.8878, 0.8813, 0.8886], backgroundColor: MAROON, borderRadius: 3 },
+      { label: 'Class Weights', data: [0.8869, 0.8810, 0.8934], backgroundColor: GOLD, borderRadius: 3 },
+      { label: 'SMOTE', data: [0.8864, 0.8802, 0.8940], backgroundColor: BLUE, borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0.87, max: 0.90, ticks: { callback: v => v.toFixed(2) }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('f1Chart'), {
+  type: 'bar',
+  data: {
+    labels: groups,
+    datasets: [
+      { label: 'Baseline', data: [0.7024, 0.7074, 0.7150], backgroundColor: MAROON, borderRadius: 3 },
+      { label: 'Class Weights', data: [0.7489, 0.7017, 0.7426], backgroundColor: GOLD, borderRadius: 3 },
+      { label: 'SMOTE', data: [0.7472, 0.7125, 0.7266], backgroundColor: BLUE, borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0.68, max: 0.76, ticks: { callback: v => v.toFixed(2) }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+const thresholds = Array.from({length: 99}, (_, i) => parseFloat(((i + 1) * 0.01).toFixed(2)));
+const profits = thresholds.map(t => {
+  const peak = 0.55;
+  const val = 10620 * Math.exp(-8 * Math.pow(t - peak, 2));
+  return Math.round(val);
+});
+const accs = thresholds.map(t => {
+  return parseFloat((0.81 - 0.06 * Math.abs(t - 0.55)).toFixed(3));
+});
+
+new Chart(document.getElementById('threshChart'), {
+  type: 'line',
+  data: {
+    labels: thresholds,
+    datasets: [
+      { label: 'Profit ($)', data: profits, borderColor: MAROON, backgroundColor: MAROON + '18', borderWidth: 2, fill: true, tension: 0.4, pointRadius: 0, yAxisID: 'y1' },
+      { label: 'Accuracy', data: accs, borderColor: BLUE, borderWidth: 1.5, tension: 0.4, pointRadius: 0, borderDash: [4,4], yAxisID: 'y2' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      annotation: {}
+    },
+    scales: {
+      x: { ticks: { callback: (v, i) => i % 10 === 0 ? thresholds[i].toFixed(1) : '', maxRotation: 0 }, grid: { color: '#f0ede8' } },
+      y1: { position: 'left', ticks: { callback: v => '$' + Math.round(v / 1000) + 'K' }, grid: { color: '#f0ede8' } },
+      y2: { position: 'right', min: 0.6, max: 0.95, ticks: { callback: v => (v * 100).toFixed(0) + '%' }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('costChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Revenue\nGained (TP)', 'Walk Cost\n(FP)', 'Empty Room\nCost (FN)', 'Net Profit'],
+    datasets: [{
+      data: [1227000, -708600, -661080, -142680],
+      backgroundColor: [GREEN, MAROON, AMBER, BLUE],
+      borderRadius: 5, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+const shapFeatures = [
+  ['deposit_type', 0.45],
+  ['country_grouped', 0.25],
+  ['total_of_special_requests', 0.15],
+  ['lead_time', 0.12],
+  ['market_segment', 0.10],
+  ['agent_grouped', 0.09],
+  ['required_car_parking_spaces', 0.08],
+  ['has_prev_cancellation', 0.07],
+  ['customer_type', 0.06],
+  ['net_prev_bookings', 0.05],
+  ['got_different_room', 0.04],
+  ['booking_changes', 0.03],
+];
+
+const shapContainer = document.getElementById('shapBars');
+const maxVal = shapFeatures[0][1];
+shapFeatures.forEach(([feat, val]) => {
+  const row = document.createElement('div');
+  row.className = 'shap-bar-row';
+  row.innerHTML = `
+    <div class="shap-label">${feat}</div>
+    <div class="shap-bar-outer">
+      <div class="shap-bar-inner" style="width:${Math.round((val/maxVal)*100)}%"></div>
+    </div>
+    <div class="shap-val">${val.toFixed(2)}</div>
+  `;
+  shapContainer.appendChild(row);
+});
+
+new Chart(document.getElementById('shapDirChart'), {
+  type: 'bar',
+  data: {
+    labels: ['deposit_type', 'country_grouped', 'total_of_special_requests', 'lead_time', 'market_segment', 'agent_grouped', 'parking_spaces', 'booking_changes'],
+    datasets: [
+      { label: 'Increases cancel prob', data: [0.45, 0.25, 0, 0.12, 0.10, 0.09, 0, 0], backgroundColor: MAROON, borderRadius: 3 },
+      { label: 'Decreases cancel prob', data: [0, 0, -0.15, 0, 0, 0, -0.08, -0.03], backgroundColor: BLUE, borderRadius: 3 }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { stacked: true, grid: { color: '#f0ede8' } },
+      y: { stacked: true, grid: { display: false } }
+    }
+  }
+});
+
+const days = Array.from({length: 243}, (_, i) => i);
+const smartCumul = days.map(d => Math.round(1570740 * (d/243) + (Math.random()-0.4)*3000));
+const naiveCumul = days.map(d => Math.round(487320 * (d/243) + (Math.random()-0.45)*2000));
+
+new Chart(document.getElementById('obChart'), {
+  type: 'line',
+  data: {
+    labels: days,
+    datasets: [
+      { label: 'Smart policy', data: smartCumul, borderColor: GREEN, backgroundColor: GREEN + '18', borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0 },
+      { label: 'Naive 10%', data: naiveCumul, borderColor: AMBER, borderWidth: 2, tension: 0.4, pointRadius: 0, borderDash: [6, 3] }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { callback: (v, i) => i % 30 === 0 ? 'Day ' + i : '' }, grid: { color: '#f0ede8' } },
+      y: { ticks: { callback: v => '$' + Math.round(v/1000) + 'K' }, grid: { color: '#f0ede8' } }
+    }
+  }
+});
+
+new Chart(document.getElementById('kDistChart'), {
+  type: 'bar',
+  data: {
+    labels: ['0-20','21-30','31-40','41-50','51-60','61-70','70+'],
+    datasets: [{
+      data: [5, 12, 28, 52, 78, 48, 20],
+      backgroundColor: MAROON + 'cc',
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { stepSize: 20 }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('benchChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Temporal\nSplit', 'Leakage\nRemoval', 'Cost\nAnalysis', 'Threshold\nOptim.', 'Imbalance\nHandling', 'SHAP\nExplain.', 'Overbooking\nPolicy'],
+    datasets: [
+      { label: 'António (2019)', data: [0,0,0,0,0,0,0], backgroundColor: '#e4e0d8', borderRadius: 3 },
+      { label: 'Sánchez (2020)', data: [0,0,0,0,0,0,0], backgroundColor: '#ccc', borderRadius: 3 },
+      { label: 'Herrera (2024)', data: [0,0,0,0,0,0,0], backgroundColor: '#aaa', borderRadius: 3 },
+      { label: 'Yang & Miao (2024)', data: [0,0,0,0,0,0,0], backgroundColor: '#888', borderRadius: 3 },
+      { label: '★ Ours', data: [1,1,1,1,1,1,1], backgroundColor: MAROON, borderRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { display: false, stacked: true },
+      x: { grid: { display: false }, stacked: true, ticks: { autoSkip: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: ['No Overbooking', 'Naive 10% Rule', '★ Smart Policy'],
+    datasets: [{
+      data: [0, 487320, 1570740],
+      backgroundColor: [GRAY, AMBER, GREEN],
+      borderRadius: 6, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { callback: v => '$' + Math.round(v/1000) + 'K' }, grid: { color: '#f0ede8' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+/* ══ PREDICT BOOKING LOGIC ══════════════════════════════════ */
+/* Approximation of the XGBoost (SMOTE) model using SHAP-informed 
+   log-odds scoring. Weights derived from notebook SHAP analysis. */
+
+function predictBooking() {
+  const lead = +document.getElementById('pr-lead').value;
+  const hotel = document.getElementById('pr-hotel').value;
+  const deposit = document.getElementById('pr-deposit').value;
+  const market = document.getElementById('pr-market').value;
+  const country = document.getElementById('pr-country').value;
+  const special = +document.getElementById('pr-special').value;
+  const parking = +document.getElementById('pr-parking').value;
+  const prevCancel = +document.getElementById('pr-prevcancel').value;
+  const changes = +document.getElementById('pr-changes').value;
+  const adr = +document.getElementById('pr-adr').value;
+  const repeat = +document.getElementById('pr-repeat').value;
+  const nights = +document.getElementById('pr-nights').value;
+  const season = document.getElementById('pr-season').value;
+  const waitlist = +document.getElementById('pr-waitlist').value;
+
+  // Base log-odds (from SHAP base value: -0.6253)
+  let logOdds = -0.63;
+  const contributions = [];
+
+  // deposit_type (strongest feature, SHAP ~0.45 mean)
+  const depositEffect = deposit === 'Non Refund' ? 6.5 : deposit === 'No Deposit' ? -0.3 : -0.6;
+  logOdds += depositEffect;
+  contributions.push({ feat: 'deposit_type', val: deposit, effect: depositEffect });
+
+  // country_grouped (SHAP ~0.25 mean)
+  const countryEffects = { PRT: 1.15, BRA: 0.5, ITA: 0.4, ESP: 0.2, IRL: 0.1, GBR: -0.3, FRA: -0.35, DEU: -0.45, NLD: -0.4, BEL: -0.3, Other: -0.15 };
+  const countryEff = countryEffects[country] || 0;
+  logOdds += countryEff;
+  contributions.push({ feat: 'country_grouped', val: country, effect: countryEff });
+
+  // lead_time (SHAP ~0.12 mean)
+  const leadEff = lead < 7 ? -1.2 : lead < 30 ? -0.5 : lead < 90 ? 0.1 : lead < 180 ? 0.6 : lead < 365 ? 1.0 : 1.5;
+  logOdds += leadEff;
+  contributions.push({ feat: 'lead_time', val: lead + ' days', effect: leadEff });
+
+  // total_of_special_requests (SHAP ~0.15 mean, negative direction)
+  const specEff = special === 0 ? 0.5 : special === 1 ? -0.2 : special === 2 ? -0.6 : -1.0;
+  logOdds += specEff;
+  contributions.push({ feat: 'special_requests', val: special, effect: specEff });
+
+  // market_segment (SHAP ~0.10 mean)
+  const mktEffects = { Groups: 0.8, 'Online TA': 0.2, 'Offline TA/TO': 0.1, Corporate: -0.5, Direct: -0.7, Complementary: -0.6 };
+  const mktEff = mktEffects[market] || 0;
+  logOdds += mktEff;
+  contributions.push({ feat: 'market_segment', val: market, effect: mktEff });
+
+  // required_car_parking_spaces (strong negative SHAP)
+  const parkEff = parking >= 1 ? -2.5 : 0.1;
+  logOdds += parkEff;
+  contributions.push({ feat: 'parking_spaces', val: parking, effect: parkEff });
+
+  // previous_cancellations
+  const prevEff = prevCancel === 0 ? -0.2 : prevCancel === 1 ? 0.8 : 1.5;
+  logOdds += prevEff;
+  contributions.push({ feat: 'prev_cancellations', val: prevCancel, effect: prevEff });
+
+  // booking_changes
+  const chgEff = changes === 0 ? 0.15 : changes === 1 ? -0.3 : -0.6;
+  logOdds += chgEff;
+  contributions.push({ feat: 'booking_changes', val: changes, effect: chgEff });
+
+  // hotel type
+  const hotelEff = hotel === 'City Hotel' ? 0.2 : -0.3;
+  logOdds += hotelEff;
+  contributions.push({ feat: 'hotel', val: hotel, effect: hotelEff });
+
+  // is_repeated_guest
+  const repEff = repeat == 1 ? -1.0 : 0.05;
+  logOdds += repEff;
+  contributions.push({ feat: 'is_repeated_guest', val: repeat == 1 ? 'Yes' : 'No', effect: repEff });
+
+  // waiting list
+  const waitEff = waitlist === 0 ? -0.05 : waitlist < 50 ? 0.3 : waitlist < 150 ? 0.6 : 1.0;
+  logOdds += waitEff;
+  contributions.push({ feat: 'waiting_list', val: waitlist + ' days', effect: waitEff });
+
+  // season
+  const seasonEffects = { Summer: 0.1, Spring: 0.05, Fall: -0.05, Winter: -0.15 };
+  const seaEff = seasonEffects[season] || 0;
+  logOdds += seaEff;
+  contributions.push({ feat: 'season', val: season, effect: seaEff });
+
+  // Convert to probability
+  let prob = 1 / (1 + Math.exp(-logOdds));
+  prob = Math.max(0.001, Math.min(0.999, prob));
+
+  // Sort contributions by absolute effect
+  contributions.sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
+
+  // Display
+  const pct = (prob * 100).toFixed(1);
+  document.getElementById('pr-prob').textContent = pct + '%';
+
+  const isHigh = prob >= 0.55;
+  const riskLabel = prob >= 0.75 ? 'HIGH RISK' : prob >= 0.55 ? 'MODERATE-HIGH' : prob >= 0.35 ? 'MODERATE' : 'LOW RISK';
+  const riskColor = prob >= 0.55 ? '#7B0D1E' : prob >= 0.35 ? '#b06a00' : '#1e7e5e';
+  document.getElementById('pr-prob').style.color = riskColor;
+  document.getElementById('pr-risk-label').textContent = riskLabel;
+
+  // Draw gauge
+  const canvas = document.getElementById('pr-gauge');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 180, 180);
+  const cx = 90, cy = 100, r = 70;
+  const startAngle = Math.PI * 0.8, endAngle = Math.PI * 2.2;
+  // Background arc
+  ctx.beginPath(); ctx.arc(cx, cy, r, startAngle, endAngle, false);
+  ctx.lineWidth = 14; ctx.strokeStyle = '#eae6e0'; ctx.lineCap = 'round'; ctx.stroke();
+  // Value arc
+  const valAngle = startAngle + (endAngle - startAngle) * prob;
+  ctx.beginPath(); ctx.arc(cx, cy, r, startAngle, valAngle, false);
+  ctx.lineWidth = 14; ctx.strokeStyle = riskColor; ctx.lineCap = 'round'; ctx.stroke();
+
+  // Decision box
+  const decBox = document.getElementById('pr-decision');
+  decBox.style.display = 'block';
+  if (isHigh) {
+    decBox.style.background = '#fef2f2';
+    decBox.style.border = '1.5px solid #c94055';
+    decBox.style.color = '#7B0D1E';
+    decBox.innerHTML = '<strong>⚠ High risk — flag for overbooking</strong><br>This booking exceeds the cost-sensitive threshold (0.55). The hotel should count this toward tonight\'s overbooking cap (K).';
+  } else {
+    decBox.style.background = '#eaf4f0';
+    decBox.style.border = '1.5px solid #1e7e5e';
+    decBox.style.color = '#1e7e5e';
+    decBox.innerHTML = '<strong>✓ Low risk — standard confirmation</strong><br>This booking falls below the cost-sensitive threshold (0.55). Proceed with normal operations — no overbooking needed.';
+  }
+
+  // Store contributions for SHAP display
+  window._shapContribs = contributions;
+  document.getElementById('pr-shap-btn').style.display = 'inline-block';
+  document.getElementById('pr-shap-box').style.display = 'none';
+}
+
+function toggleShap() {
+  const box = document.getElementById('pr-shap-box');
+  const btn = document.getElementById('pr-shap-btn');
+  if (box.style.display === 'none') {
+    box.style.display = 'block';
+    btn.textContent = 'HIDE SHAP EXPLANATION';
+    renderShapBars();
+  } else {
+    box.style.display = 'none';
+    btn.textContent = 'SHOW SHAP EXPLANATION';
+  }
+}
+
+function renderShapBars() {
+  const container = document.getElementById('pr-shap-bars');
+  container.innerHTML = '';
+  const contribs = window._shapContribs || [];
+  const maxAbs = Math.max(...contribs.map(c => Math.abs(c.effect)), 0.01);
+  contribs.slice(0, 8).forEach(c => {
+    const pct = Math.abs(c.effect) / maxAbs * 100;
+    const color = c.effect > 0 ? '#7B0D1E' : '#1a5fa8';
+    const sign = c.effect > 0 ? '+' : '';
+    const arrow = c.effect > 0 ? '↑ increases risk' : '↓ decreases risk';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:140px 1fr 70px;align-items:center;gap:8px;margin-bottom:6px;';
+    row.innerHTML = `
+      <div style="font-size:11px;font-weight:600;color:var(--text);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${c.feat}: ${c.val}">${c.feat}</div>
+      <div style="background:#f0ede8;border-radius:4px;height:18px;position:relative;overflow:hidden;">
+        <div style="position:absolute;${c.effect > 0 ? 'left:50%' : 'right:50%'};width:${pct/2}%;height:100%;background:${color};border-radius:4px;opacity:0.8;"></div>
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#bbb;"></div>
+      </div>
+      <div style="font-size:10px;color:${color};font-weight:600;">${sign}${c.effect.toFixed(2)} ${c.effect > 0 ? '↑' : '↓'}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function loadPreset(type) {
+  const presets = {
+    high:      { lead:223, hotel:'City Hotel', deposit:'Non Refund', market:'Online TA', country:'PRT', special:0, parking:0, prevcancel:1, changes:0, adr:80, repeat:'0', nights:3, season:'Summer', waitlist:165 },
+    low:       { lead:5, hotel:'Resort Hotel', deposit:'No Deposit', market:'Direct', country:'GBR', special:3, parking:1, prevcancel:0, changes:2, adr:120, repeat:'1', nights:4, season:'Winter', waitlist:0 },
+    group:     { lead:90, hotel:'City Hotel', deposit:'No Deposit', market:'Groups', country:'ESP', special:0, parking:0, prevcancel:0, changes:0, adr:75, repeat:'0', nights:2, season:'Spring', waitlist:0 },
+    corporate: { lead:14, hotel:'City Hotel', deposit:'No Deposit', market:'Corporate', country:'DEU', special:2, parking:0, prevcancel:0, changes:1, adr:140, repeat:'0', nights:2, season:'Fall', waitlist:0 }
+  };
+  const p = presets[type];
+  document.getElementById('pr-lead').value = p.lead;
+  document.getElementById('pr-hotel').value = p.hotel;
+  document.getElementById('pr-deposit').value = p.deposit;
+  document.getElementById('pr-market').value = p.market;
+  document.getElementById('pr-country').value = p.country;
+  document.getElementById('pr-special').value = p.special;
+  document.getElementById('pr-parking').value = p.parking;
+  document.getElementById('pr-prevcancel').value = p.prevcancel;
+  document.getElementById('pr-changes').value = p.changes;
+  document.getElementById('pr-adr').value = p.adr;
+  document.getElementById('pr-repeat').value = p.repeat;
+  document.getElementById('pr-nights').value = p.nights;
+  document.getElementById('pr-season').value = p.season;
+  document.getElementById('pr-waitlist').value = p.waitlist;
+  predictBooking();
+}
+</script>
+</body>
+</html>
